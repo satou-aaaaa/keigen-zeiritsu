@@ -70,7 +70,7 @@ const KEY = "keigen-zeiritsu-v1"; // gitleaks:allow 記録の名前（鍵では�
   const allText = gen;
   check("税の相談にしない（「必ず」「節税」などと言い切らない）", !/必ず得|節税|絶対に|これで安心/.test(allText + html));
   check("税の相談ではなく、実際の取引は国税庁の資料や税務署・税理士に確かめるよう、遊び方と「このゲームについて」に書く", (html.match(/税務署・税理士/g) || []).length >= 2);
-  check("令和9年4月からの飲食料品の税率引き下げ（1%）を「このゲームについて」に書き、札は8%と書かない", /令和9年4月/.test(html) && /1%/.test(html) && !Object.values(W.M).some((m) => m.includes("8%")));
+  check("令和9年4月からの飲食料品の税率引き下げ（1%）を「このゲームについて」に書き、札は8%と書かない", /令和9年4月/.test(html) && /1%/.test(html) && /法律第102号/.test(html) && !/法案/.test(html) && !Object.values(W.M).some((m) => m.includes("8%")));
   const FUNNY = ["（うそ）", "爆笑", "ツッコミ", "草生え", "ｗｗ"];
   check("お笑いの言葉を入れない（本物っぽさ優先）", !FUNNY.some((w) => (allText + html).includes(w)));
   check("gen.js は Math.random を使わない（同じ日はだれでも同じ問題）", !/Math\.random/.test(gen));
