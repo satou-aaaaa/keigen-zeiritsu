@@ -1416,10 +1416,10 @@ const jstNow = () => new Date(Date.now() + 9 * 3600e3);
 const todayKey = () => jstNow().toISOString().slice(0, 10);
 const dayNo = (k) => Core.dayNo(k, EPOCH);
 function pickTypes(R, n, avoid) { const pool = [...Array(NT).keys()].filter((t) => !avoid.includes(t)), out = []; while (out.length < n && pool.length) out.push(pool.splice(Math.floor(R() * pool.length), 1)[0]); return out; }
-const listOf = (R, types) => types.map((t) => ({ t, v: Math.floor(R() * B.FORMN[t]), s: Math.floor(R() * 2 ** 31) }));
+const listOf = (R, types, k) => types.map((t) => ({ t, v: Math.floor(R() * B.formAt(t, k)), s: Math.floor(R() * 2 ** 31) }));
 // 今日の5問：種類を重ねない。上級の3問：今日の5つと別の種類・札は4枚・ヒントなし
-const dailyList = (k) => { const R = B.rng(B.seedOf(k + ":d")); return listOf(R, pickTypes(R, 5, [])); };
-const hardList = (k) => { const R = B.rng(B.seedOf(k + ":h")); return listOf(R, pickTypes(R, 3, dailyList(k).map((x) => x.t))); };
+const dailyList = (k) => { const R = B.rng(B.seedOf(k + ":d")); return listOf(R, pickTypes(R, 5, []), k); };
+const hardList = (k) => { const R = B.rng(B.seedOf(k + ":h")); return listOf(R, pickTypes(R, 3, dailyList(k).map((x) => x.t)), k); };
 // とことん：全部の種類×形を、毎回ちがう並びで（1つの並びの中で同じ種類と形は出ない）。並びを使い切ったら、新しい並びを足す（つなぎ目で同じ種類を続けない）
 function endlessList(lastT) {
   const all = []; for (let t = 0; t < NT; t++) for (let v = 0; v < B.FORMN[t]; v++) all.push({ t, v, s: Math.floor(Math.random() * 2 ** 31) });
