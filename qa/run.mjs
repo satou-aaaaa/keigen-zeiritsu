@@ -24,6 +24,7 @@ const html = readFileSync(path.join(root, "index.html"), "utf8"), gen = readFile
 const gameOwn = (t) => t.replace(/<!-- ([a-z0-9-]+):begin[\s\S]*?<!-- \1:end -->/g, "").split("${Core.KOFI}").join("https://ko-fi.com/satouaaaaa").replace(/Core\.kofi\(("(?:[^"\\]|\\.)*"), ("(?:[^"\\]|\\.)*")\)/g, (m, a, b) => "`<p class=\"note kofi\">" + JSON.parse(a) + "、<a href=\"https://ko-fi.com/satouaaaaa\" target=\"_blank\" rel=\"noopener\">Ko-fi でコーヒー1杯の応援</a>をもらえると、" + JSON.parse(b) + "の励みになります（任意・遊ぶのはずっと無料）。</p>`");
 const KEY = "keigen-zeiritsu-v1"; // gitleaks:allow 記録の名前（鍵ではない）
 
+const PAST_HASH = 1417223182; // 12/23 までの今日の5問・上級のまとめた値（形を足す前に測った）
 // 1. 問題の作り方（ブラウザを使わない）
 {
   check("場面の種類は8で、名前は重ならず、どれにも考えどころ（40字以内）がある", W.TYPES.length === 8 && new Set(W.TYPES.map((t) => t.name)).size === 8 && W.TYPES.every((t) => t.look && t.look.length <= 40));
@@ -137,6 +138,17 @@ try {
       return { bad: bad.slice(0, 5), eb: [...new Set(eb)], first, T };
     });
     check("今日の5問・上級の3問（3年分）：同じ日はいつも同じ・種類は重ならない・上級は今日と別の種類", r.bad.length === 0, r.bad.join(" / "));
+    const pin = await p.evaluate(() => { // 過去の日（2026-11-07〜12-23）の今日の5問・上級は、新しい形を足しても変わらない
+      const g = window.__gw; let d = Date.parse("2026-11-07"), s = "";
+      for (; d <= Date.parse("2026-12-23"); d += 864e5) { const k = new Date(d).toISOString().slice(0, 10); s += JSON.stringify(g.dailyList(k)) + JSON.stringify(g.hardList(k)); }
+      let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      const B = window.KZEI, after = []; let from = Date.parse("2026-12-24");
+      for (let i = 0; i < 400; i++, from += 864e5) { const k = new Date(from).toISOString().slice(0, 10); for (const x of [...g.dailyList(k), ...g.hardList(k)]) after.push(x.v >= B.formAt(x.t, "2026-12-23")); }
+      const early = []; for (let t = 0; t < B.TYPES.length; t++) early.push(B.formAt(t, "2026-12-23"));
+      return { h: h >>> 0, early, usedNew: after.some((x) => x) };
+    });
+    check("過去の日（11/7〜12/23）の問題は新しい形を足しても変わらない（まとめた値が固定）", pin.h === PAST_HASH, String(pin.h));
+    check("新しい形は12/24から（それ以前の形の数は前のまま）・12/24からは新しい形も出る", pin.early.join(",") === "15,11,11,15,9,8,10,7" && pin.usedNew, pin.early.join(","));
     check(`とことんの並び（500回）：1つの並びの中で同じ種類×形は出ず（${r.T}問）、続けて同じ種類も出さず、前の並びの最後の種類から始めない`, r.eb.length === 0 && r.first === 0, r.eb.join(",") + " 始め:" + r.first);
     await p.close();
   }
